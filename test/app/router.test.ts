@@ -10,5 +10,7 @@ describe('router', () => {
     expect(toHash({ name: 'library' })).toBe('#/');
     expect(parseHash('#/tts-lab')).toEqual({ name: 'ttsLab' });
     expect(toHash({ name: 'ttsLab' })).toBe('#/tts-lab');
+    expect(parseHash('#/nas')).toEqual({ name: 'nas' });
+    expect(toHash({ name: 'nas' })).toBe('#/nas');
   });
 });
