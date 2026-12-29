@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BookRepositoryPort } from '../services/storage/BookRepository';
 import type { EpubParserPort } from '../services/epub/EpubParser';
 import type { NasFile, NasLibraryPort } from '../services/nas/NasLibrary';
@@ -24,20 +24,27 @@ export function useNasLibrary(deps: NasDeps) {
   const [importingName, setImportingName] = useState<string | null>(null);
   const [importedNames, setImportedNames] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
+  // 接続先を変えた後に届いた古い応答を捨てるための通し番号
+  const loadSeq = useRef(0);
+  // 再描画の前に 2 回押されても二重に取り込まないための印
+  const importing = useRef(false);
 
   const load = useCallback(async (target: string) => {
+    const seq = ++loadSeq.current;
     setLoading(true);
     setLoadFailed(false);
     try {
       const [list, books] = await Promise.all([deps.nas.list(target), deps.books.listBooks()]);
+      if (seq !== loadSeq.current) return;
       setFiles(list);
       setImportedNames(new Set(books.flatMap((b) => (b.sourceName ? [b.sourceName] : []))));
     } catch (e) {
+      if (seq !== loadSeq.current) return;
       setFiles([]);
       setLoadFailed(true);
       setError(importErrorMessage(e));
     } finally {
-      setLoading(false);
+      if (seq === loadSeq.current) setLoading(false);
     }
   }, [deps.nas, deps.books]);
 
@@ -54,7 +61,8 @@ export function useNasLibrary(deps: NasDeps) {
   }, [url, load]);
 
   const importFile = useCallback(async (name: string) => {
-    if (!url || importingName) return;
+    if (!url || importing.current) return;
+    importing.current = true;
     setImportingName(name);
     try {
       const data = await deps.nas.download(url, name);
@@ -64,9 +72,10 @@ export function useNasLibrary(deps: NasDeps) {
     } catch (e) {
       setError(importErrorMessage(e));
     } finally {
+      importing.current = false;
       setImportingName(null);
     }
-  }, [url, importingName, deps.nas, deps.epub, deps.books]);
+  }, [url, deps.nas, deps.epub, deps.books]);
 
   return { url, files, loading, loadFailed, importingName, importedNames, error, saveUrl, reload, importFile, clearError: () => setError(null) };
 }

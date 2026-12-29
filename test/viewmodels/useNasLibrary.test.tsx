@@ -101,6 +101,30 @@ describe('useNasLibrary', () => {
     expect(result.current.error).toBe('空き容量が足りません。不要な本を削除してください');
   });
 
+  it('続けて 2 回呼ばれても 1 回しか取り込まない', async () => {
+    localStorage.setItem('lisread.nasUrl', URL_);
+    const d = deps();
+    const { result } = renderHook(() => useNasLibrary(d));
+    await waitFor(() => expect(result.current.files).toHaveLength(2));
+    await act(async () => { await Promise.all([result.current.importFile('New.epub'), result.current.importFile('New.epub')]); });
+    expect(d.nas.download).toHaveBeenCalledTimes(1);
+    expect(d.books.addBook).toHaveBeenCalledTimes(1);
+  });
+
+  it('接続先を変えた後に届いた古い応答は捨てる', async () => {
+    localStorage.setItem('lisread.nasUrl', URL_);
+    const d = deps();
+    let finishOld: (f: NasFile[]) => void = () => {};
+    const other: NasFile[] = [{ name: 'Other.epub', size: 1, mtime: '' }];
+    d.nas.list = vi.fn((u: string) => (u === URL_ ? new Promise<NasFile[]>((res) => { finishOld = res; }) : Promise.resolve(other)));
+    const { result } = renderHook(() => useNasLibrary(d));
+    act(() => { result.current.saveUrl('https://other.example:8443/books/'); });
+    await waitFor(() => expect(result.current.files).toEqual(other));
+    await act(async () => { finishOld(files); });
+    expect(result.current.files).toEqual(other);
+    expect(result.current.loading).toBe(false);
+  });
+
   it('表示用の名前とサイズ', () => {
     expect(displayName(' Andrew Chen - The Cold Start Problem.epub')).toBe('Andrew Chen - The Cold Start Problem');
     expect(displayName('b.EPUB')).toBe('b');
