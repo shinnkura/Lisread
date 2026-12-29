@@ -37,8 +37,9 @@ export function NasView({ deps = services }: { deps?: NasDeps }) {
             <p className="empty">NAS に接続できませんでした。<br /><button className="btn" onClick={() => void nas.reload()}>再読み込み</button></p>
           )}
           {!nas.loading && !nas.loadFailed && nas.files.length === 0 && <p className="empty">EPUB が見つかりません</p>}
+          {/* 読み込み中は前の接続先の一覧を出さない（古い名前で取りに行かないように） */}
           <ul className="nas-list">
-            {nas.files.map((f) => {
+            {!nas.loading && nas.files.map((f) => {
               const done = nas.importedNames.has(f.name);
               const busy = nas.importingName === f.name;
               return (
