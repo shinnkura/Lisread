@@ -18,6 +18,7 @@ npm test
 ## ドキュメント
 
 - [docs/deploy.md](docs/deploy.md) — GitHub Pages へのデプロイ手順
+- [docs/nas.md](docs/nas.md) — NAS の EPUB を Tailscale 経由で配信して取り込む手順
 - [docs/phase-1.md](docs/phase-1.md) — 実装済み機能、ディレクトリ構成、既知の課題、受け入れ基準チェックリスト
 - [docs/design/tokens.md](docs/design/tokens.md) — デザイントークン
 - [docs/superpowers/specs/2026-09-25-lisread-web-design.md](docs/superpowers/specs/2026-09-25-lisread-web-design.md) — 設計仕様書

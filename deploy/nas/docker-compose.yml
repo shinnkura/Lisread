@@ -1,0 +1,10 @@
+# NAS の /volume1/docker/lisread-books/ に置く。Lisread に EPUB を配信する（読み取り専用）。
+services:
+  books:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8789:80"
+    volumes:
+      - /volume1/@home/shinnkura/books/epub:/srv/books:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
