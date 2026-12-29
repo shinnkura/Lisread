@@ -5,7 +5,7 @@ import { newId } from './id';
 export interface BookRepositoryPort {
   listBooks(): Promise<Book[]>;
   getBook(id: string): Promise<Book | undefined>;
-  addBook(parsed: ParsedEpub, id?: string): Promise<Book>;
+  addBook(parsed: ParsedEpub, id?: string, opts?: { sourceName?: string }): Promise<Book>;
   deleteBook(id: string): Promise<void>;
   getChapter(bookId: string, index: number): Promise<Chapter | undefined>;
   getAsset(bookId: string, path: string): Promise<Asset | undefined>;
@@ -21,10 +21,11 @@ export class BookRepository implements BookRepositoryPort {
   getBook(id: string) {
     return this.db.books.get(id);
   }
-  async addBook(parsed: ParsedEpub, id: string = newId()): Promise<Book> {
+  async addBook(parsed: ParsedEpub, id: string = newId(), opts: { sourceName?: string } = {}): Promise<Book> {
     const book: Book = {
       id, title: parsed.title, author: parsed.author, cover: parsed.cover,
       chapterCount: parsed.chapters.length, lastChapterIndex: 0, lastScrollProgress: 0, addedAt: Date.now(),
+      ...(opts.sourceName ? { sourceName: opts.sourceName } : {}),
     };
     await this.db.transaction('rw', this.db.books, this.db.chapters, this.db.assets, async () => {
       await this.db.books.add(book);

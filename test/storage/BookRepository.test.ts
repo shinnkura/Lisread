@@ -55,4 +55,11 @@ describe('BookRepository', () => {
     await expect(repo.addBook(parsed, 'fixed')).rejects.toThrow();
     expect(await repo.listBooks()).toHaveLength(0);
   });
+
+  it('NAS 上のファイル名を sourceName として保存する', async () => {
+    const b = await repo.addBook(parsed, undefined, { sourceName: 'Emma.epub' });
+    expect((await repo.getBook(b.id))?.sourceName).toBe('Emma.epub');
+    const plain = await repo.addBook(parsed);
+    expect('sourceName' in ((await repo.getBook(plain.id)) ?? {})).toBe(false);
+  });
 });

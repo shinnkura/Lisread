@@ -17,6 +17,8 @@ export interface Book {
   lastScrollProgress: number;
   addedAt: number;
   lastOpenedAt?: number;
+  /** NAS から取り込んだ本の、NAS 上のファイル名。二重取り込みの判定に使う */
+  sourceName?: string;
 }
 
 export interface Chapter {
