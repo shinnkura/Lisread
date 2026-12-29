@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Book } from '../models/types';
 import type { BookRepositoryPort } from '../services/storage/BookRepository';
-import { EpubParseError, type EpubParserPort } from '../services/epub/EpubParser';
+import type { EpubParserPort } from '../services/epub/EpubParser';
+import { importErrorMessage } from './importError';
 import { toBlob } from '../services/storage/blob';
 
 export function progressPercent(book: Book): number {
@@ -44,9 +45,7 @@ export function useLibrary(deps: { books: BookRepositoryPort; epub: EpubParserPo
       await deps.books.addBook(parsed);
       await reload();
     } catch (e) {
-      if (e instanceof EpubParseError) setError(e.message);
-      else if ((e as { name?: string })?.name === 'QuotaExceededError') setError('空き容量が足りません。不要な本を削除してください');
-      else setError(`取り込みに失敗しました: ${(e as Error).message ?? e}`);
+      setError(importErrorMessage(e));
     } finally {
       setImporting(false);
     }
