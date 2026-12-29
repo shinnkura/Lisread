@@ -36,7 +36,7 @@ describe('NasView', () => {
     fireEvent.change(input, { target: { value: 'https://nas.example:8443/books' } });
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await screen.findByText('New Book');
-    expect(d.nas.list).toHaveBeenCalledWith(URL_);
+    expect(d.nas.list).toHaveBeenCalledWith(URL_, expect.any(AbortSignal));
     expect(screen.queryByLabelText('NAS の URL')).toBeNull();
   });
 
@@ -51,7 +51,7 @@ describe('NasView', () => {
     expect(newRow.textContent).toContain('2.5 MB');
     fireEvent.click(newRow);
     await waitFor(() => expect(newRow.textContent).toContain('取り込み済み'));
-    expect(d.nas.download).toHaveBeenCalledWith(URL_, ' New Book.epub');
+    expect(d.nas.download).toHaveBeenCalledWith(URL_, ' New Book.epub', expect.any(AbortSignal));
   });
 
   it('つながらないときは案内と再読み込みを出す', async () => {

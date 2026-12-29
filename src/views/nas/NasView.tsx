@@ -20,7 +20,7 @@ export function NasView({ deps = services }: { deps?: NasDeps }) {
       </header>
 
       {showForm ? (
-        <form className="nas-form" onSubmit={(e) => { e.preventDefault(); if (nas.saveUrl(draft)) setEditing(false); }}>
+        <form className="nas-form" noValidate onSubmit={(e) => { e.preventDefault(); if (nas.saveUrl(draft)) setEditing(false); }}>
           <label htmlFor="nas-url">NAS の URL</label>
           <input id="nas-url" type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false}
             placeholder="https://＜NAS のホスト名＞:8443/books/" value={draft} onChange={(e) => setDraft(e.target.value)} />

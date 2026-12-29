@@ -2,11 +2,15 @@
 
 const KEY = 'lisread.nasUrl';
 
-/** 保存できる形に整える。https:// で始まらない値は null */
+/** 保存できる形に整える。https:// のフォルダの URL でなければ null */
 export function normalizeNasUrl(value: string): string | null {
   const v = value.trim();
-  if (!/^https:\/\/[^\s/]+/.test(v) || /\s/.test(v)) return null;
-  return v.endsWith('/') ? v : `${v}/`;
+  // ? や # が付くと、後ろにファイル名をつなげられない
+  if (/[\s?#]/.test(v)) return null;
+  let u: URL;
+  try { u = new URL(v); } catch { return null; }
+  if (u.protocol !== 'https:' || !u.hostname || u.username || u.password) return null;
+  return u.origin + (u.pathname.endsWith('/') ? u.pathname : `${u.pathname}/`);
 }
 
 export function loadNasUrl(): string | null {

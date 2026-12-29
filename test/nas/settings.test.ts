@@ -14,6 +14,12 @@ describe('NAS の URL 設定', () => {
     expect(normalizeNasUrl('https://')).toBeNull();
     expect(normalizeNasUrl('')).toBeNull();
   });
+  it('? や # の付いた URL、認証情報つきの URL は受け付けない', () => {
+    expect(normalizeNasUrl('https://nas.example:8443/books/#')).toBeNull();
+    expect(normalizeNasUrl('https://nas.example:8443/books?x=1')).toBeNull();
+    expect(normalizeNasUrl('https://user:pw@nas.example/books/')).toBeNull();
+    expect(normalizeNasUrl('https://nas.example/my books/')).toBeNull();
+  });
   it('保存した値を読み出せる。不正な値は保存しない', () => {
     expect(loadNasUrl()).toBeNull();
     expect(saveNasUrl('https://nas.example:8443/books')).toBe('https://nas.example:8443/books/');

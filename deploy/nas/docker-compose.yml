@@ -6,6 +6,9 @@ services:
     # NAS の ACL で、nginx の既定ユーザーは epub フォルダを読めない。
     # フォルダの持ち主（id -u / id -g の値）で動かす。root では動かさない。
     user: "1002:10"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     ports:
       - "127.0.0.1:8789:80"
     volumes:

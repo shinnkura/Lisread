@@ -21,7 +21,10 @@ function deps() {
     addBook: vi.fn(async (p: ParsedEpub) => book(p.title)),
   };
   const epub = { parse: vi.fn(async (_d: ArrayBuffer) => parsed) };
-  const nas = { list: vi.fn(async (_u: string) => files), download: vi.fn(async (_u: string, _n: string) => new ArrayBuffer(1)) };
+  const nas = {
+    list: vi.fn(async (_u: string, _s?: AbortSignal) => files),
+    download: vi.fn(async (_u: string, _n: string, _s?: AbortSignal) => new ArrayBuffer(1)),
+  };
   return { books, epub, nas };
 }
 
@@ -40,7 +43,7 @@ describe('useNasLibrary', () => {
     const d = deps();
     const { result } = renderHook(() => useNasLibrary(d));
     await waitFor(() => expect(result.current.files).toHaveLength(2));
-    expect(d.nas.list).toHaveBeenCalledWith(URL_);
+    expect(d.nas.list).toHaveBeenCalledWith(URL_, expect.any(AbortSignal));
     expect([...result.current.importedNames]).toEqual(['Done.epub']);
     expect(result.current.loading).toBe(false);
     expect(result.current.loadFailed).toBe(false);
@@ -52,7 +55,7 @@ describe('useNasLibrary', () => {
     let saved = true;
     act(() => { saved = result.current.saveUrl('192.168.0.2/books'); });
     expect(saved).toBe(false);
-    expect(result.current.error).toBe('https:// で始まる URL を入力してください');
+    expect(result.current.error).toBe('https:// で始まるフォルダの URL を入力してください');
     act(() => { saved = result.current.saveUrl('https://nas.example:8443/books'); });
     expect(saved).toBe(true);
     await waitFor(() => expect(result.current.files).toHaveLength(2));
@@ -65,7 +68,7 @@ describe('useNasLibrary', () => {
     const { result } = renderHook(() => useNasLibrary(d));
     await waitFor(() => expect(result.current.files).toHaveLength(2));
     await act(() => result.current.importFile('New.epub'));
-    expect(d.nas.download).toHaveBeenCalledWith(URL_, 'New.epub');
+    expect(d.nas.download).toHaveBeenCalledWith(URL_, 'New.epub', expect.any(AbortSignal));
     expect(d.books.addBook).toHaveBeenCalledWith(parsed, undefined, { sourceName: 'New.epub' });
     expect(result.current.importedNames.has('New.epub')).toBe(true);
     expect(result.current.importingName).toBeNull();
@@ -123,6 +126,45 @@ describe('useNasLibrary', () => {
     await act(async () => { finishOld(files); });
     expect(result.current.files).toEqual(other);
     expect(result.current.loading).toBe(false);
+  });
+
+  it('取り込み中に画面を離れたら通信を止め、本を足さない', async () => {
+    localStorage.setItem('lisread.nasUrl', URL_);
+    const d = deps();
+    let finish: (b: ArrayBuffer) => void = () => {};
+    let seen: AbortSignal | undefined;
+    d.nas.download = vi.fn((_u: string, _n: string, s?: AbortSignal) => { seen = s; return new Promise<ArrayBuffer>((res) => { finish = res; }); });
+    const { result, unmount } = renderHook(() => useNasLibrary(d));
+    await waitFor(() => expect(result.current.files).toHaveLength(2));
+    let pending: Promise<void> = Promise.resolve();
+    act(() => { pending = result.current.importFile('New.epub'); });
+    unmount();
+    expect(seen?.aborted).toBe(true);
+    finish(new ArrayBuffer(1));
+    await pending;
+    expect(d.books.addBook).not.toHaveBeenCalled();
+  });
+
+  it('保存の直前に同じ本が本棚にあれば足さず、取り込み済みにする', async () => {
+    localStorage.setItem('lisread.nasUrl', URL_);
+    const d = deps();
+    const { result } = renderHook(() => useNasLibrary(d));
+    await waitFor(() => expect(result.current.files).toHaveLength(2));
+    d.books.listBooks = vi.fn(async () => [book('a', 'Done.epub'), book('c', 'New.epub')]);
+    await act(() => result.current.importFile('New.epub'));
+    expect(d.books.addBook).not.toHaveBeenCalled();
+    expect(result.current.importedNames.has('New.epub')).toBe(true);
+  });
+
+  it('NAS からファイルが消えていたら、読み込み直しを促す', async () => {
+    localStorage.setItem('lisread.nasUrl', URL_);
+    const d = deps();
+    d.nas.download = vi.fn(async () => { throw new NasError('x', 'notFound'); });
+    const { result } = renderHook(() => useNasLibrary(d));
+    await waitFor(() => expect(result.current.files).toHaveLength(2));
+    await act(() => result.current.importFile('New.epub'));
+    expect(result.current.error).toBe('NAS にファイルが見つかりません。一覧を読み込み直してください');
+    expect(result.current.importingName).toBeNull();
   });
 
   it('表示用の名前とサイズ', () => {
