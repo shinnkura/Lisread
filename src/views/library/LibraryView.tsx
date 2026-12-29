@@ -13,7 +13,10 @@ export function LibraryView() {
     <div className="screen">
       <header className="topbar">
         <h1>本棚</h1>
-        <button className="btn" onClick={() => input.current?.click()} disabled={lib.importing}>{lib.importing ? '取り込み中…' : '取り込み'}</button>
+        <div className="topbar-actions">
+          <button className="btn" onClick={() => navigate({ name: 'nas' })}>NAS</button>
+          <button className="btn" onClick={() => input.current?.click()} disabled={lib.importing}>{lib.importing ? '取り込み中…' : '取り込み'}</button>
+        </div>
         <input ref={input} type="file" accept=".epub,application/epub+zip" hidden
           onChange={(e) => { const f = e.target.files?.[0]; if (f) void lib.importFile(f); e.target.value = ''; }} />
       </header>

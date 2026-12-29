@@ -8,6 +8,7 @@ import { Wiktionary } from '../services/dictionary/Wiktionary';
 import { WebSpeechService } from '../services/speech/SpeechService';
 import { KokoroSpeechService } from '../services/speech/kokoro/KokoroSpeechService';
 import { HybridSpeechService } from '../services/speech/HybridSpeechService';
+import { NasLibrary } from '../services/nas/NasLibrary';
 
 export const services = {
   books: new BookRepository(db),
@@ -17,4 +18,5 @@ export const services = {
   enDict: new FreeDictionary(),
   phraseDict: new Wiktionary(),
   speech: new HybridSpeechService(new WebSpeechService(), new KokoroSpeechService()),
+  nas: new NasLibrary(),
 };

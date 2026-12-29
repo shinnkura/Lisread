@@ -1,0 +1,13 @@
+.nas-topbar { justify-content: flex-start; gap: var(--space-3); }
+.nas-form { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.nas-form label { font-weight: 600; }
+.nas-form input { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); min-height: var(--touch); padding: 0 var(--space-3); }
+.nas-hint { margin: 0; color: var(--muted); font-size: 13px; }
+.nas-form-actions { display: flex; justify-content: flex-end; gap: var(--space-2); }
+.nas-list { list-style: none; margin: 0; padding: 0 var(--space-4); }
+.nas-list li { border-bottom: 1px solid var(--border); }
+.nas-row { width: 100%; min-height: var(--touch); display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; text-align: left; }
+.nas-row:disabled { cursor: default; }
+.nas-name { line-height: 1.35; overflow-wrap: anywhere; }
+.nas-row:disabled .nas-name { color: var(--muted); }
+.nas-meta { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
