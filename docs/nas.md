@@ -14,6 +14,7 @@ Lisread（ブラウザ） ──HTTPS──> Tailscale Serve :8443 /books ──
 ## 設置
 
 1. `deploy/nas/` の 2 ファイルを NAS の `/volume1/docker/lisread-books/` に置く。
+   `docker-compose.yml` の `user:` と `tmpfs:` の `uid` / `gid` は、epub フォルダの持ち主の値（NAS で `id -u` と `id -g`）に合わせる。NAS の ACL のため、nginx の既定ユーザーではフォルダを読めず、一覧が 403 になる。
 2. 起動する。
 
    ```bash

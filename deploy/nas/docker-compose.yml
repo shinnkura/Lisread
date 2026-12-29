@@ -3,8 +3,15 @@ services:
   books:
     image: nginx:1.27-alpine
     restart: unless-stopped
+    # NAS の ACL で、nginx の既定ユーザーは epub フォルダを読めない。
+    # フォルダの持ち主（id -u / id -g の値）で動かす。root では動かさない。
+    user: "1002:10"
     ports:
       - "127.0.0.1:8789:80"
     volumes:
       - /volume1/@home/shinnkura/books/epub:/srv/books:ro
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    # 一般ユーザーで動かすので、nginx が書き込む場所をメモリ上に用意する
+    tmpfs:
+      - /var/cache/nginx:uid=1002,gid=10,mode=0700
+      - /run:uid=1002,gid=10,mode=0700
